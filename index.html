@@ -1,0 +1,1155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bennett's Drum HQ</title>
+<meta name="theme-color" content="#0f1626">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{
+  --bg:#0f1626; --panel:#18223a; --panel2:#1f2b48; --line:#2e3c60;
+  --text:#eef2fb; --muted:#9fb0d0; --orange:#ff8a3d; --teal:#2ed3c6;
+  --yellow:#ffd34d; --pink:#ff5d8f; --green:#5be37d; --blue:#5aa9ff;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;line-height:1.5}
+header{background:linear-gradient(135deg,#ff8a3d 0%,#ff5d8f 55%,#7b5cff 100%);padding:18px 16px 14px}
+header h1{margin:0;font-size:26px;letter-spacing:.5px}
+header p{margin:2px 0 0;opacity:.95;font-size:14px}
+#rankPill{display:inline-block;margin-top:8px;background:rgba(0,0,0,.25);padding:4px 10px;border-radius:999px;font-size:13px;font-weight:600}
+nav{position:sticky;top:0;z-index:20;background:#0b1120;border-bottom:1px solid var(--line);
+  display:flex;overflow-x:auto;gap:4px;padding:8px;scrollbar-width:none}
+nav::-webkit-scrollbar{display:none}
+nav button{flex:0 0 auto;background:var(--panel);color:var(--muted);border:1px solid var(--line);
+  border-radius:999px;padding:8px 14px;font-size:14px;font-weight:600;cursor:pointer}
+nav button.on{background:var(--orange);color:#1a0f05;border-color:var(--orange)}
+main{max-width:980px;margin:0 auto;padding:16px}
+section.tab{display:none}
+section.tab.on{display:block}
+h2{font-size:22px;margin:6px 0 12px}
+h3{font-size:17px;margin:18px 0 8px;color:var(--yellow)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:0 0 14px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:720px){.grid2{grid-template-columns:1fr}}
+.muted{color:var(--muted)}
+.small{font-size:13px}
+.tip{background:#13324a;border-left:4px solid var(--teal);padding:10px 12px;border-radius:8px;margin:10px 0}
+.warn{background:#3a1f22;border-left:4px solid var(--pink);padding:10px 12px;border-radius:8px;margin:10px 0}
+ol.steps{padding-left:0;list-style:none;counter-reset:s;margin:0}
+ol.steps li{counter-increment:s;position:relative;padding:8px 0 8px 44px;border-bottom:1px dashed var(--line)}
+ol.steps li:last-child{border-bottom:0}
+ol.steps li::before{content:counter(s);position:absolute;left:0;top:7px;width:30px;height:30px;border-radius:50%;
+  background:var(--orange);color:#1a0f05;font-weight:800;display:flex;align-items:center;justify-content:center}
+ol.steps li label{cursor:pointer;display:block}
+ol.steps li input{margin-right:8px;transform:scale(1.2)}
+.btn{background:var(--teal);color:#05201e;border:0;border-radius:10px;padding:10px 16px;font-weight:800;font-size:15px;cursor:pointer}
+.btn.alt{background:var(--panel2);color:var(--text);border:1px solid var(--line)}
+.btn.big{font-size:18px;padding:12px 22px}
+.btn.stop{background:var(--pink);color:#2a0612}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+input[type=range]{width:220px;accent-color:var(--orange)}
+.bpm{font-size:34px;font-weight:900;color:var(--orange);min-width:90px;display:inline-block}
+svg text{font-family:inherit}
+.svgbox{background:#0c1322;border:1px solid var(--line);border-radius:12px;padding:6px}
+.svgbox svg{width:100%;height:auto;display:block}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--yellow)}
+a{color:var(--blue)}
+.links a{display:block;padding:10px 12px;margin:6px 0;background:var(--panel2);border:1px solid var(--line);
+  border-radius:10px;text-decoration:none;color:var(--text)}
+.links a b{color:var(--teal)}
+.links a span{display:block;font-size:13px;color:var(--muted)}
+/* beat grid */
+.seq{overflow-x:auto}
+.seq table{width:100%;border-collapse:separate;border-spacing:3px}
+.seq td,.seq th{border:0;padding:0;text-align:center}
+.seq th.cnt{color:var(--muted);font-size:13px;font-weight:700;padding-bottom:2px}
+.seq th.cnt.beat{color:var(--text)}
+.seq td.lbl{text-align:right;padding-right:6px;font-weight:700;font-size:13px;white-space:nowrap;color:var(--muted)}
+.cell{width:100%;min-width:26px;height:40px;border-radius:8px;background:#26324f;border:2px solid transparent;cursor:pointer}
+.cell.on.H{background:var(--yellow)} .cell.on.S{background:var(--pink)} .cell.on.K{background:var(--blue)} .cell.on.C{background:var(--teal)}
+.cell.now{border-color:#fff}
+th.cnt.now{color:var(--orange)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.chip{background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:999px;padding:7px 12px;font-size:14px;font-weight:600;cursor:pointer}
+.chip.on{background:var(--yellow);color:#2a2000;border-color:var(--yellow)}
+.dots{display:flex;gap:10px;margin:10px 0}
+.dot{width:34px;height:34px;border-radius:50%;background:#26324f;display:flex;align-items:center;justify-content:center;font-weight:800;color:var(--muted)}
+.dot.on{background:var(--orange);color:#1a0f05}
+.dot.on.first{background:var(--pink);color:#fff}
+.stick{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.tok{min-width:38px;height:48px;border-radius:10px;background:#26324f;display:flex;align-items:center;justify-content:center;
+  font-size:24px;font-weight:900}
+.tok.R{color:var(--blue)} .tok.L{color:var(--pink)}
+.tok.acc{outline:2px solid var(--yellow)}
+.tok sup{font-size:12px;opacity:.8;margin-right:1px}
+.tok.now{background:var(--orange);color:#1a0f05}
+.ladder{display:flex;gap:6px;flex-wrap:wrap}
+.ladder label{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:5px 9px;font-size:13px;cursor:pointer}
+.ladder input{margin-right:4px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;max-width:420px}
+.day{height:46px;border-radius:8px;background:#26324f;font-size:11px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--muted)}
+.day.done{background:var(--green);color:#062512;font-weight:800}
+.day.today{outline:2px solid var(--orange)}
+.stat{display:inline-block;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:8px 14px;margin:4px 6px 4px 0}
+.stat b{display:block;font-size:24px;color:var(--orange)}
+.bar{height:14px;background:#26324f;border-radius:999px;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--teal),var(--green));width:0}
+.badge{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px dashed var(--line)}
+.badge input{transform:scale(1.35);margin-top:5px}
+.badge .pts{margin-left:auto;color:var(--yellow);font-weight:800;font-size:13px;white-space:nowrap}
+.block{padding:10px 12px;border-radius:10px;background:var(--panel2);border:1px solid var(--line);margin:6px 0;display:flex;justify-content:space-between;gap:10px}
+.block.now{border-color:var(--orange);background:#3a2818}
+.block.done{opacity:.5;text-decoration:line-through}
+.clock{font-size:46px;font-weight:900;color:var(--teal);font-variant-numeric:tabular-nums}
+.homecards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.hc{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px;cursor:pointer}
+.hc b{font-size:16px} .hc .n{font-size:28px}
+.lug{cursor:default}
+footer{color:var(--muted);text-align:center;font-size:12px;padding:24px 10px 40px}
+kbd{background:#26324f;border-radius:5px;padding:1px 6px;font-size:13px}
+</style>
+</head>
+<body>
+<header>
+  <h1>🥁 Bennett's Drum HQ</h1>
+  <p>Ludwig BackBeat edition · Set it up. Tune it. Learn it. Rock it.</p>
+  <span id="rankPill">Rank: Rookie</span>
+</header>
+
+<nav id="nav">
+  <button data-t="home" class="on">🏠 Start</button>
+  <button data-t="setup">🔧 Set Up</button>
+  <button data-t="tune">🎚️ Tune</button>
+  <button data-t="basics">✋ Grip &amp; Count</button>
+  <button data-t="beats">🎛️ Beat Builder</button>
+  <button data-t="rud">🔁 Rudiments</button>
+  <button data-t="metro">⏱️ Metronome</button>
+  <button data-t="practice">📅 Practice</button>
+  <button data-t="fun">🏆 Songs &amp; Challenges</button>
+  <button data-t="gear">🛒 Gear &amp; Links</button>
+  <button data-t="parents">👨‍👦 For Parents</button>
+</nav>
+
+<main>
+
+<!-- ================= HOME ================= -->
+<section class="tab on" id="t-home">
+  <h2>Welcome to the drum kit, Bennett! 🎉</h2>
+  <div class="card">
+    <p style="margin-top:0">This page is your drum coach. Everything here works <b>without internet</b>, including the metronome, beat player and practice tracker. Only the shopping and video links need Wi-Fi.</p>
+    <div class="tip">📲 <b>Tip:</b> In Chrome, tap the ⋮ menu → <b>Add to Home screen</b> (phone) or the install icon in the address bar (computer). After the first visit it works with no internet. Progress is saved on each device separately.</div>
+  </div>
+  <h3>Your first week, in order</h3>
+  <div class="homecards">
+    <div class="hc" data-go="setup"><div class="n">1️⃣</div><b>Set up the kit</b><div class="small muted">Where every drum goes and how to sit</div></div>
+    <div class="hc" data-go="tune"><div class="n">2️⃣</div><b>Tune it</b><div class="small muted">The star pattern, plus test tones</div></div>
+    <div class="hc" data-go="basics"><div class="n">3️⃣</div><b>Hold the sticks &amp; count</b><div class="small muted">Grip, strokes, "1 &amp; 2 &amp;"</div></div>
+    <div class="hc" data-go="beats"><div class="n">4️⃣</div><b>Play your first beat</b><div class="small muted">Tap the grid and hear it play</div></div>
+    <div class="hc" data-go="rud"><div class="n">5️⃣</div><b>Rudiments</b><div class="small muted">The drummer's "ABCs" for your hands</div></div>
+    <div class="hc" data-go="practice"><div class="n">6️⃣</div><b>Practice every day</b><div class="small muted">20-minute guided plan + streaks</div></div>
+    <div class="hc" data-go="fun"><div class="n">7️⃣</div><b>Earn your rank</b><div class="small muted">Challenges and songs to play along with</div></div>
+  </div>
+  <h3>The 3 golden rules</h3>
+  <div class="card">
+    <ol class="steps">
+      <li><b>Protect your ears.</b> Drums are loud enough to damage hearing. Wear ear protection every time you play the real kit.</li>
+      <li><b>Slow is fast.</b> Play it slowly and perfectly first, then speed it up a little at a time. The metronome is your best friend.</li>
+      <li><b>A little every day beats a lot once a week.</b> 15–20 minutes a day will make you good fast.</li>
+    </ol>
+  </div>
+</section>
+
+<!-- ================= SETUP ================= -->
+<section class="tab" id="t-setup">
+  <h2>🔧 Setting up the kit</h2>
+  <div class="card">
+    <b>Your kit: Ludwig BackBeat 5-piece 🥁</b>
+    <table style="margin-top:6px">
+      <tr><th>Piece</th><th>Size</th><th>Where it goes</th></tr>
+      <tr><td>Kick (bass) drum</td><td style="white-space:nowrap">22×16"</td><td>Center, right in front of you</td></tr>
+      <tr><td>Snare</td><td style="white-space:nowrap">14×5"</td><td>Between your knees</td></tr>
+      <tr><td>High tom</td><td style="white-space:nowrap">10×8"</td><td>Left mount on the kick</td></tr>
+      <tr><td>Mid tom</td><td style="white-space:nowrap">12×9"</td><td>Right mount on the kick</td></tr>
+      <tr><td>Floor tom</td><td style="white-space:nowrap">16×16"</td><td>Strong-hand side, on its 3 legs</td></tr>
+      <tr><td>Hi-hats</td><td style="white-space:nowrap">13" pair</td><td>On the hi-hat stand, by your other foot</td></tr>
+      <tr><td>Crash/Ride</td><td>16"</td><td>On the one cymbal stand, strong-hand side</td></tr>
+    </table>
+    <p class="small muted" style="margin-bottom:0">Also in the box: kick pedal, hi-hat stand, snare stand, cymbal stand, throne and sticks. You'll need a <b>drum key</b> for tuning (check the box first; if there isn't one, it's a few dollars).</p>
+    <div class="tip" style="margin-bottom:0">💡 This kit has <b>one</b> cymbal that does both jobs: tap it on the top for "ride" patterns and hit the edge for a "crash". Put it on your strong-hand side, near the floor tom. A separate crash on the other side is a great birthday gift later.</div>
+  </div>
+  <div class="card">
+    <div class="row" style="justify-content:space-between">
+      <b>Bird's-eye view (looking down from the ceiling)</b>
+      <div class="row">
+        <span class="small muted">Which hand do you write with?</span>
+        <button class="chip on" id="rightyBtn">Right</button>
+        <button class="chip" id="leftyBtn">Left</button>
+      </div>
+    </div>
+    <div class="svgbox" style="margin-top:8px"><svg id="kitSvg" viewBox="0 0 400 370"></svg></div>
+    <p class="small muted">The dashed circle is where a second crash cymbal would go if you add one later. Everything else matches your BackBeat.</p>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <b>How to sit (side view)</b>
+      <div class="svgbox" style="margin-top:8px"><svg viewBox="0 0 360 300">
+        <!-- floor -->
+        <line x1="10" y1="285" x2="350" y2="285" stroke="#2e3c60" stroke-width="3"/>
+        <!-- throne -->
+        <rect x="40" y="168" width="70" height="14" rx="6" fill="#5aa9ff"/>
+        <line x1="75" y1="182" x2="75" y2="270" stroke="#9fb0d0" stroke-width="5"/>
+        <line x1="45" y1="285" x2="75" y2="268" stroke="#9fb0d0" stroke-width="4"/>
+        <line x1="105" y1="285" x2="75" y2="268" stroke="#9fb0d0" stroke-width="4"/>
+        <!-- body -->
+        <circle cx="82" cy="58" r="20" fill="#ffd34d"/>
+        <line x1="80" y1="78" x2="76" y2="164" stroke="#ffd34d" stroke-width="10" stroke-linecap="round"/>
+        <!-- thigh: slight down slope -->
+        <line x1="78" y1="164" x2="170" y2="176" stroke="#ffd34d" stroke-width="12" stroke-linecap="round"/>
+        <!-- shin -->
+        <line x1="170" y1="176" x2="182" y2="270" stroke="#ffd34d" stroke-width="10" stroke-linecap="round"/>
+        <!-- foot on pedal -->
+        <polygon points="168,272 232,262 232,278 168,282" fill="#ff8a3d"/>
+        <!-- arm -->
+        <line x1="80" y1="92" x2="104" y2="150" stroke="#ffd34d" stroke-width="8" stroke-linecap="round"/>
+        <line x1="104" y1="150" x2="160" y2="160" stroke="#ffd34d" stroke-width="7" stroke-linecap="round"/>
+        <line x1="158" y1="160" x2="222" y2="182" stroke="#eef2fb" stroke-width="4" stroke-linecap="round"/>
+        <!-- snare -->
+        <rect x="190" y="184" width="80" height="22" rx="4" fill="#ff5d8f"/>
+        <line x1="230" y1="206" x2="230" y2="270" stroke="#9fb0d0" stroke-width="3"/>
+        <line x1="210" y1="285" x2="230" y2="268" stroke="#9fb0d0" stroke-width="3"/>
+        <line x1="250" y1="285" x2="230" y2="268" stroke="#9fb0d0" stroke-width="3"/>
+        <!-- labels -->
+        <text x="118" y="26" fill="#eef2fb" font-size="12">Sit tall, shoulders relaxed</text>
+        <text x="86" y="200" fill="#2ed3c6" font-size="10">Thighs level</text>
+        <text x="86" y="212" fill="#2ed3c6" font-size="10">or sloping down</text>
+        <text x="236" y="150" fill="#ff5d8f" font-size="11">Snare a little</text>
+        <text x="236" y="163" fill="#ff5d8f" font-size="11">above your thighs</text>
+        <text x="244" y="232" fill="#ff8a3d" font-size="11">Foot on pedal,</text>
+        <text x="244" y="245" fill="#ff8a3d" font-size="11">knee about 90°</text>
+        <text x="6" y="160" fill="#5aa9ff" font-size="11">Throne</text>
+      </svg></div>
+    </div>
+    <div class="card">
+      <b>Quick fit check ✅</b>
+      <ol class="steps">
+        <li>Sit on the throne. Your thighs should be level or slope a tiny bit down toward your knees.</li>
+        <li>Both feet reach their pedals without stretching or scooting.</li>
+        <li>Sticks resting on the snare should hit the <b>middle</b> without leaning forward.</li>
+        <li>You can reach every tom and cymbal without twisting your back or standing up.</li>
+        <li>Cymbals tilt slightly toward you and aren't sky-high. Reaching up all the time tires your arms.</li>
+      </ol>
+    </div>
+  </div>
+
+  <h3>Step-by-step setup checklist</h3>
+  <div class="card">
+    <p class="small muted" style="margin-top:0">Check them off as you go. Your checkmarks are saved.</p>
+    <ol class="steps" id="setupList"></ol>
+  </div>
+
+  <div class="warn">⚠️ <b>Cymbal rule:</b> Every cymbal needs a felt pad <b>under</b> and <b>over</b> it, plus the plastic sleeve on the post. Metal should never touch metal. Don't crank the wing nut down. The cymbal should still be able to sway. Tight cymbals crack.</div>
+  <div class="tip">🎧 <b>Got an electronic kit?</b> Setup is the same idea: same positions, same seat height. Skip tuning the heads. Pick sounds on the module instead and play with headphones on. Mesh pads usually have tension rods: tighten for more bounce, loosen for a softer feel.</div>
+</section>
+
+<!-- ================= TUNE ================= -->
+<section class="tab" id="t-tune">
+  <h2>🎚️ Tuning the drums</h2>
+  <div class="warn" style="border-left-color:var(--yellow);background:#3a3218">❓ <b>Do we have to tune it?</b> Yes. New kits come out of the box with the heads loose or uneven, so they'll sound flat and floppy at first. The first tune takes about 30–45 minutes for the whole kit. After that it's a quick touch-up every couple of weeks. <b>Easy option:</b> bring the drum key to the next lesson and ask his teacher to show him on the snare, then he can do the rest at home with this page.</div>
+  <div class="card">
+    <b>Know your drum</b>
+    <div class="svgbox" style="margin-top:8px"><svg viewBox="0 0 500 210">
+      <rect x="110" y="55" width="200" height="110" fill="#7b5cff" opacity=".55"/>
+      <rect x="100" y="45" width="220" height="12" rx="3" fill="#9fb0d0"/>
+      <rect x="100" y="163" width="220" height="12" rx="3" fill="#9fb0d0"/>
+      <line x1="110" y1="57" x2="310" y2="57" stroke="#eef2fb" stroke-width="3"/>
+      <line x1="110" y1="163" x2="310" y2="163" stroke="#eef2fb" stroke-width="3"/>
+      <g fill="#ffd34d"><rect x="130" y="90" width="18" height="40" rx="5"/><rect x="200" y="90" width="18" height="40" rx="5"/><rect x="270" y="90" width="18" height="40" rx="5"/></g>
+      <g stroke="#2ed3c6" stroke-width="3"><line x1="139" y1="45" x2="139" y2="90"/><line x1="209" y1="45" x2="209" y2="90"/><line x1="279" y1="45" x2="279" y2="90"/>
+      <line x1="139" y1="130" x2="139" y2="175"/><line x1="209" y1="130" x2="209" y2="175"/><line x1="279" y1="130" x2="279" y2="175"/></g>
+      <g font-size="12" fill="#eef2fb">
+        <text x="330" y="40">Batter head (you hit this)</text><line x1="328" y1="44" x2="300" y2="57" stroke="#eef2fb"/>
+        <text x="330" y="190">Resonant head (bottom)</text><line x1="328" y1="186" x2="300" y2="163" stroke="#eef2fb"/>
+        <text x="4" y="40" fill="#9fb0d0">Hoop / rim</text><line x1="62" y1="44" x2="100" y2="51" stroke="#9fb0d0"/>
+        <text x="4" y="108" fill="#ffd34d">Lug</text><line x1="30" y1="104" x2="128" y2="108" stroke="#ffd34d"/>
+        <text x="4" y="150" fill="#2ed3c6">Tension rod</text><line x1="76" y1="146" x2="137" y2="150" stroke="#2ed3c6"/>
+        <text x="180" y="200" fill="#c9b8ff">Shell</text>
+      </g>
+    </svg></div>
+    <p class="small muted">Turning a tension rod <b>clockwise</b> (righty-tighty) with the drum key raises the pitch. <b>Counter-clockwise</b> lowers it.</p>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <b>Star pattern trainer ⭐</b>
+      <p class="small muted" style="margin:4px 0 8px">Count the tension rods on your drum, pick that number, then press <b>Next turn</b>. Turn the glowing rod a <b>quarter turn</b>, then press it again.</p>
+      <div class="chips" id="lugChips">
+        <button class="chip" data-n="5">5</button>
+        <button class="chip" data-n="6">6</button>
+        <button class="chip on" data-n="8">8</button>
+        <button class="chip" data-n="10">10</button>
+      </div>
+      <div class="svgbox"><svg id="lugSvg" viewBox="0 0 260 260"></svg></div>
+      <div class="row" style="margin-top:8px">
+        <button class="btn" id="lugNext">Next turn ▶</button>
+        <button class="btn alt" id="lugReset">Reset</button>
+      </div>
+      <p id="lugMsg" style="font-weight:700;margin:8px 0 0">Press "Next turn" to start.</p>
+    </div>
+    <div class="card">
+      <b>The 6 steps to tune any drum</b>
+      <ol class="steps">
+        <li>Snare only: flip the <b>snare throw-off</b> lever to OFF first.</li>
+        <li>Spin every rod down <b>finger-tight</b>, just touching. No drum key yet.</li>
+        <li>Use the <b>star pattern</b> (see the trainer) with the key, a quarter turn at a time, until the wrinkles are gone.</li>
+        <li>Press the middle of the head firmly with your palm to "seat" it. You may hear a crackle; that's normal on new heads. Re-check.</li>
+        <li>Tap lightly about 1" in from each rod. Each spot should sound the <b>same</b>. Nudge the odd one up or down a tiny bit.</li>
+        <li>Flip the drum and do the bottom head the same way. Start it about the same pitch as the top.</li>
+      </ol>
+    </div>
+  </div>
+
+  <h3>Reference tones (a starting point)</h3>
+  <div class="card">
+    <p class="small muted" style="margin-top:0">Tap a button and try to make the drum's "note" sound close to it. Use headphones or a good speaker for the low ones. There's no single "right" tuning. If it sounds good to you, it is good.</p>
+    <div class="row" id="toneBtns"></div>
+    <div class="row" style="margin-top:10px"><button class="btn alt" id="toneLadder">▶ Play the tom ladder (high → low)</button></div>
+    <div class="tip">🎵 <b>Easy trick for toms:</b> Space them about 4 notes apart, like the first two notes of "Here Comes the Bride". High tom → mid tom → floor tom should step down evenly.</div>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <b>Snare drum</b>
+      <ul>
+        <li>Tune the top head medium-tight so the stick bounces nicely.</li>
+        <li>The bottom (thin) head is usually tighter than the top.</li>
+        <li>Flip the snares ON. Turn the little tension knob until the snare sounds crisp, then stop. Too tight sounds choked.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <b>Kick drum</b>
+      <ul>
+        <li>Tune it just past where the wrinkles disappear. Kicks are low and loose.</li>
+        <li>Too boomy? Put a small pillow or folded blanket inside, lightly touching the heads.</li>
+        <li>The beater should hit the center of the head.</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3>Fix-it chart 🩺</h3>
+  <div class="card">
+    <table>
+      <tr><th>It sounds like…</th><th>Try this</th></tr>
+      <tr><td>A cardboard box / floppy "thud"</td><td>Too loose. Tighten evenly in the star pattern, a quarter turn each.</td></tr>
+      <tr><td>Long "ooOOoo" ring that won't stop</td><td>Put a small gel pad near the edge. One is usually enough.</td></tr>
+      <tr><td>Wobbly, "warbly" pitch</td><td>One rod is off. Tap near each rod and match them.</td></tr>
+      <tr><td>Snare buzzes when you hit the toms</td><td>Normal! A little is fine. Detune the tom a hair if it's a lot.</td></tr>
+      <tr><td>Snare sounds choked, no sizzle</td><td>Loosen the snare tension knob a turn.</td></tr>
+      <tr><td>Head is dented or has a dead spot</td><td>Time for a new head. Don't worry, they're made to be replaced.</td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- ================= BASICS ================= -->
+<section class="tab" id="t-basics">
+  <h2>✋ Grip, strokes &amp; counting</h2>
+  <div class="card">
+    <b>How to hold the sticks ("matched grip")</b>
+    <div class="svgbox" style="margin-top:8px"><svg viewBox="0 0 440 130">
+      <rect x="20" y="58" width="380" height="14" rx="7" fill="#d9a066"/>
+      <ellipse cx="404" cy="65" rx="12" ry="9" fill="#d9a066"/>
+      <line x1="20" y1="45" x2="20" y2="85" stroke="#9fb0d0" stroke-dasharray="3 3"/>
+      <circle cx="140" cy="65" r="16" fill="none" stroke="#ff8a3d" stroke-width="4"/>
+      <text x="96" y="30" fill="#ff8a3d" font-size="13" font-weight="700">Pinch here (the "fulcrum")</text>
+      <text x="100" y="105" fill="#eef2fb" font-size="12">about 1/3 up from the end</text>
+      <text x="24" y="110" fill="#9fb0d0" font-size="12">butt end</text>
+      <text x="370" y="105" fill="#9fb0d0" font-size="12">tip</text>
+      <text x="200" y="45" fill="#2ed3c6" font-size="12">other fingers wrap loosely</text>
+    </svg></div>
+    <ol class="steps">
+      <li>Pinch the stick between your <b>thumb</b> and the <b>first joint of your pointer finger</b>, about one-third up from the end.</li>
+      <li>Wrap your other fingers around <b>loosely</b>, like holding a small bird. Don't squeeze.</li>
+      <li>Palms face mostly down. Both hands hold the sticks the same way.</li>
+      <li>Sticks make a "V" shape on the drum, tips close together near the center.</li>
+      <li>Let the stick <b>bounce</b> back up. Drumming is more like dribbling a basketball than hammering a nail.</li>
+    </ol>
+  </div>
+
+  <div class="card">
+    <b>The 4 basic strokes</b>
+    <table>
+      <tr><th>Stroke</th><th>Starts</th><th>Ends</th><th>Used for</th></tr>
+      <tr><td>Full</td><td>High</td><td>High (bounces back)</td><td>Loud notes in a row</td></tr>
+      <tr><td>Down</td><td>High</td><td>Low (stop it near the head)</td><td>An accent, then quiet notes</td></tr>
+      <tr><td>Tap</td><td>Low</td><td>Low</td><td>Quiet notes</td></tr>
+      <tr><td>Up</td><td>Low</td><td>High (lift after hitting)</td><td>Getting ready for an accent</td></tr>
+    </table>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <b>Counting music</b>
+      <p>Most songs count in groups of <b>4 beats</b>. Each group is a <b>bar</b> (or "measure").</p>
+      <table>
+        <tr><th>Notes</th><th>Count out loud</th></tr>
+        <tr><td>Quarter notes</td><td><b>1 &nbsp; 2 &nbsp; 3 &nbsp; 4</b></td></tr>
+        <tr><td>8th notes</td><td><b>1</b> &amp; <b>2</b> &amp; <b>3</b> &amp; <b>4</b> &amp;</td></tr>
+        <tr><td>16th notes</td><td><b>1</b> e &amp; a <b>2</b> e &amp; a …</td></tr>
+      </table>
+      <div class="tip">🗣️ Count out loud while you play. It feels silly but it's the fastest way to get solid timing.</div>
+    </div>
+    <div class="card">
+      <b>Reading drum music (where each drum lives)</b>
+      <div class="svgbox" style="margin-top:8px"><svg viewBox="0 0 360 200">
+        <g stroke="#9fb0d0" stroke-width="1.5">
+          <line x1="20" y1="60" x2="340" y2="60"/><line x1="20" y1="80" x2="340" y2="80"/><line x1="20" y1="100" x2="340" y2="100"/>
+          <line x1="20" y1="120" x2="340" y2="120"/><line x1="20" y1="140" x2="340" y2="140"/>
+          <line x1="40" y1="40" x2="62" y2="40"/>
+        </g>
+        <g stroke="#2ed3c6" stroke-width="3"><line x1="45" y1="34" x2="57" y2="46"/><line x1="57" y1="34" x2="45" y2="46"/></g>
+        <g stroke="#ffd34d" stroke-width="3"><line x1="90" y1="44" x2="102" y2="56"/><line x1="102" y1="44" x2="90" y2="56"/></g>
+        <g stroke="#7b9cff" stroke-width="3"><line x1="135" y1="54" x2="147" y2="66"/><line x1="147" y1="54" x2="135" y2="66"/></g>
+        <ellipse cx="186" cy="70" rx="8" ry="6" fill="#c9b8ff"/>
+        <ellipse cx="226" cy="90" rx="8" ry="6" fill="#c9b8ff"/>
+        <ellipse cx="266" cy="110" rx="8" ry="6" fill="#ff5d8f"/>
+        <ellipse cx="306" cy="130" rx="8" ry="6" fill="#ff8a3d"/>
+        <ellipse cx="320" cy="150" rx="8" ry="6" fill="#5aa9ff"/>
+        <g font-size="11" fill="#eef2fb">
+          <text x="30" y="175" fill="#2ed3c6">Crash</text>
+          <text x="78" y="175" fill="#ffd34d">Hi-hat</text>
+          <text x="128" y="175" fill="#7b9cff">Ride</text>
+          <text x="170" y="190" fill="#c9b8ff">Hi/Mid toms</text>
+          <text x="248" y="175" fill="#ff5d8f">Snare</text>
+          <text x="282" y="190" fill="#ff8a3d">Floor</text>
+          <text x="320" y="175" fill="#5aa9ff">Kick</text>
+        </g>
+      </svg></div>
+      <p class="small muted">Cymbals are written as <b>X</b>'s, drums as round dots. Higher on the page = higher on the kit.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= BEATS ================= -->
+<section class="tab" id="t-beats">
+  <h2>🎛️ Beat Builder</h2>
+  <div class="card">
+    <p style="margin-top:0">Pick a beat, press <b>Play</b>, and watch the grid. Each column is one count. Then play along on the kit! <b>Tap any square</b> to add or remove a hit and make your own beat.</p>
+    <div class="chips" id="grooveChips"></div>
+    <p id="grooveTip" class="tip" style="margin:6px 0 10px"></p>
+    <div class="seq"><table id="seqTable"></table></div>
+    <div class="row" style="margin-top:12px">
+      <button class="btn big" id="beatPlay">▶ Play</button>
+      <span class="bpm" id="beatBpmTxt">70</span><span class="muted">BPM</span>
+      <input type="range" id="beatBpm" min="40" max="160" value="70">
+    </div>
+    <div class="row" style="margin-top:8px">
+      <label><input type="checkbox" id="fillOn"> Add a drum fill every 4th bar (snare roll + crash) 💥</label>
+    </div>
+    <div class="row" style="margin-top:8px">
+      <button class="btn alt" id="beatClear">Clear grid</button>
+      <button class="btn alt" id="beatReset">Reset this beat</button>
+    </div>
+  </div>
+  <div class="tip">🧩 <b>How to learn a new beat:</b> 1) Play just the hi-hat. 2) Add the snare on 2 and 4. 3) Add the kick. 4) Start slow (60–70 BPM) and only speed up once it's easy 3 times in a row.</div>
+  <div class="card small">
+    <b>Grid colors:</b> <span style="color:var(--teal)">■ Crash</span> &nbsp; <span style="color:var(--yellow)">■ Hi-hat (right hand)</span> &nbsp; <span style="color:var(--pink)">■ Snare (left hand)</span> &nbsp; <span style="color:var(--blue)">■ Kick (right foot)</span>
+  </div>
+</section>
+
+<!-- ================= RUDIMENTS ================= -->
+<section class="tab" id="t-rud">
+  <h2>🔁 Rudiments: your hand workouts</h2>
+  <div class="card">
+    <p style="margin-top:0">Rudiments are short sticking patterns that build control and speed. Play them on a <b>practice pad</b> (quiet!) or the snare. <span style="color:var(--blue);font-weight:800">R</span> = right hand, <span style="color:var(--pink);font-weight:800">L</span> = left hand. A yellow box = play it louder (accent). Small letters are quiet "grace notes" played just before the big one.</p>
+    <div class="chips" id="rudChips"></div>
+    <h3 id="rudName" style="margin-top:6px"></h3>
+    <p id="rudTip" class="muted small"></p>
+    <div class="stick" id="rudSticks"></div>
+    <div class="row">
+      <button class="btn big" id="rudPlay">▶ Play along</button>
+      <span class="bpm" id="rudBpmTxt">60</span><span class="muted">BPM</span>
+      <input type="range" id="rudBpm" min="40" max="160" value="60">
+    </div>
+    <h3>Speed ladder: check off each speed when it's clean for 1 minute</h3>
+    <div class="ladder" id="rudLadder"></div>
+  </div>
+  <div class="tip">👂 <b>Listen for "even":</b> Every note should be the same volume and the same distance apart, unless it's accented. Your weaker hand is the boss. Go only as fast as <i>that</i> hand can stay clean.</div>
+</section>
+
+<!-- ================= METRONOME ================= -->
+<section class="tab" id="t-metro">
+  <h2>⏱️ Metronome</h2>
+  <div class="card" style="text-align:center">
+    <div><span class="bpm" id="metBpmTxt" style="font-size:56px">80</span> <span class="muted">BPM</span></div>
+    <div class="row" style="justify-content:center">
+      <button class="btn alt" data-d="-5">−5</button><button class="btn alt" data-d="-1">−1</button>
+      <input type="range" id="metBpm" min="30" max="220" value="80">
+      <button class="btn alt" data-d="1">+1</button><button class="btn alt" data-d="5">+5</button>
+    </div>
+    <div class="dots" id="metDots" style="justify-content:center"></div>
+    <div class="row" style="justify-content:center">
+      <button class="btn big" id="metPlay">▶ Start</button>
+      <button class="btn alt big" id="metTap">👆 Tap tempo</button>
+    </div>
+    <div class="chips" id="subChips" style="justify-content:center">
+      <button class="chip on" data-s="1">♩ Quarter</button>
+      <button class="chip" data-s="2">♫ 8ths</button>
+      <button class="chip" data-s="4">16ths</button>
+    </div>
+    <p class="small muted">The first beat of each bar is higher-pitched so you always know where "1" is. <b>Tap tempo:</b> tap the button along with a song to find its speed.</p>
+  </div>
+  <div class="card">
+    <b>Common speeds</b>
+    <table>
+      <tr><td>60</td><td>Learning something brand new</td></tr>
+      <tr><td>70–90</td><td>Slow rock, most beginner songs</td></tr>
+      <tr><td>100–120</td><td>Medium pop and rock</td></tr>
+      <tr><td>130+</td><td>Fast songs. Get there slowly!</td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- ================= PRACTICE ================= -->
+<section class="tab" id="t-practice">
+  <h2>📅 Practice</h2>
+  <div class="grid2">
+    <div class="card">
+      <b>Today's 20-minute session</b>
+      <div class="clock" id="pClock">20:00</div>
+      <div id="pBlocks"></div>
+      <div class="row" style="margin-top:10px">
+        <button class="btn big" id="pStart">▶ Start session</button>
+        <button class="btn alt" id="pSkip">Skip block ⏭</button>
+      </div>
+      <p class="small muted">A chime plays when it's time to switch. Finishing logs 20 minutes automatically.</p>
+    </div>
+    <div class="card">
+      <b>Your streak</b>
+      <div>
+        <span class="stat"><b id="sStreak">0</b>day streak 🔥</span>
+        <span class="stat"><b id="sMins">0</b>total minutes</span>
+        <span class="stat"><b id="sDays">0</b>days played</span>
+      </div>
+      <p class="small muted" style="margin:10px 0 6px">Last 4 weeks (green = practiced):</p>
+      <div class="cal" id="pCal"></div>
+      <div class="row" style="margin-top:10px">
+        <button class="btn alt" data-add="10">+10 min today</button>
+        <button class="btn alt" data-add="20">+20 min today</button>
+        <button class="btn alt" id="pUndo">Undo today</button>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <b>Practice smarter</b>
+    <ul>
+      <li><b>Warm up</b> on the pad first. Hands and wrists like it.</li>
+      <li>Practice the <b>hard part</b> slowly. Don't just replay the parts you already know.</li>
+      <li><b>Record yourself</b> on a phone once a week. You'll hear things you miss while playing.</li>
+      <li>Always end with something <b>fun</b>: jam to a favorite song.</li>
+      <li>Hands or wrists hurt? Stop, shake them out, loosen your grip. Pain means something needs adjusting.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ================= FUN ================= -->
+<section class="tab" id="t-fun">
+  <h2>🏆 Songs &amp; Challenges</h2>
+  <div class="card">
+    <div class="row" style="justify-content:space-between">
+      <b>Your rank: <span id="rankName" style="color:var(--orange)">Rookie</span></b>
+      <span class="muted small"><span id="rankPts">0</span> pts — next rank at <span id="rankNext">20</span></span>
+    </div>
+    <div class="bar" style="margin:8px 0 4px"><i id="rankBar"></i></div>
+    <div id="badges"></div>
+  </div>
+  <h3>Beginner songs to play along with 🎶</h3>
+  <div class="card">
+    <p class="small muted" style="margin-top:0">These all use beats from the Beat Builder. Tap a song to find drum play-along and cover videos on YouTube (needs internet). Ask a parent before watching.</p>
+    <table id="songs"></table>
+  </div>
+  <div class="tip">🎲 <b>Jam game:</b> Have someone call out a number 1–4 while you keep the Basic Rock beat going. Play a crash on that count of the next bar. Great for staying steady under pressure!</div>
+</section>
+
+<!-- ================= GEAR ================= -->
+<section class="tab" id="t-gear">
+  <h2>🛒 Gear &amp; links</h2>
+  <p class="muted small">Links open stores and websites (internet needed). Prices change. These are search links so you can compare.</p>
+
+  <h3>🥢 Sticks: pick by size</h3>
+  <div class="card">
+    <table>
+      <tr><th>Size</th><th>Who it fits</th></tr>
+      <tr><td><b>Kidsticks</b></td><td>Small hands, about ages 3–8. 13" long, thinner.</td></tr>
+      <tr><td><b>7A</b></td><td>Lighter and thinner. Great for younger players and quieter playing.</td></tr>
+      <tr><td><b>5A</b></td><td>The most popular "all-around" size for teens and adults.</td></tr>
+      <tr><td><b>5B</b></td><td>Thicker and heavier, for louder rock. Wait on these.</td></tr>
+    </table>
+    <p class="small muted">Wood tip vs nylon tip: both are fine. Nylon tips last longer and sound a little brighter on cymbals. Rough guide: if a 5A feels like a baseball bat in his hand, try 7A.</p>
+  </div>
+  <div class="links">
+    <a href="https://vicfirth.com/products/kidsticks" target="_blank" rel="noopener"><b>Vic Firth Kidsticks</b><span>Kid-sized hickory sticks for ages 3–8</span></a>
+    <a href="https://www.sweetwater.com/store/search?s=vic+firth+american+classic+7a" target="_blank" rel="noopener"><b>Vic Firth American Classic 7A</b><span>Sweetwater: lighter beginner stick</span></a>
+    <a href="https://www.sweetwater.com/store/search?s=vic+firth+american+classic+5a" target="_blank" rel="noopener"><b>Vic Firth American Classic 5A</b><span>Sweetwater: the classic all-rounder</span></a>
+    <a href="https://www.sweetwater.com/store/search?s=promark+forward+5a" target="_blank" rel="noopener"><b>Promark Forward 5A</b><span>Sweetwater: popular alternative brand</span></a>
+    <a href="https://www.amazon.com/s?k=drumsticks+5a+7a+variety+pack" target="_blank" rel="noopener"><b>Stick variety packs</b><span>Amazon: try a few sizes to see what feels right</span></a>
+  </div>
+
+  <h3>🔇 Practice pad &amp; quieter playing</h3>
+  <div class="links">
+    <a href="https://www.sweetwater.com/store/search?s=evans+realfeel+12" target="_blank" rel="noopener"><b>Evans RealFeel 12" practice pad</b><span>Sweetwater: a long-time standard pad</span></a>
+    <a href="https://www.sweetwater.com/store/search?s=practice+pad+stand" target="_blank" rel="noopener"><b>Practice pad stands</b><span>So he can stand or sit at the right height</span></a>
+    <a href="https://www.amazon.com/s?k=drum+mute+pack" target="_blank" rel="noopener"><b>Drum mute pads</b><span>Rubber pads that sit on the drums. Way quieter.</span></a>
+    <a href="https://www.amazon.com/s?k=drum+dampener+gel+pads" target="_blank" rel="noopener"><b>Gel dampener pads</b><span>Cut ring and overtones (Moongel / Evans / Vic Firth)</span></a>
+    <a href="https://www.amazon.com/s?k=low+volume+cymbal+pack" target="_blank" rel="noopener"><b>Low-volume cymbals</b><span>Mesh-style cymbals, about 80% quieter</span></a>
+  </div>
+
+  <h3>🎧 Ear protection (must-have)</h3>
+  <div class="links">
+    <a href="https://vicfirth.com/products/vic-firth-kid-s-ear-protection-earmuffs" target="_blank" rel="noopener"><b>Vic Firth Kid's Ear Protection Earmuffs</b><span>Child-sized, about 25 dB of noise reduction</span></a>
+    <a href="https://www.sweetwater.com/store/search?s=vic+firth+isolation+headphones" target="_blank" rel="noopener"><b>Vic Firth Isolation Headphones</b><span>Bigger kids and adults. Can also play music through them.</span></a>
+    <a href="https://www.amazon.com/s?k=musician+earplugs" target="_blank" rel="noopener"><b>Musician earplugs</b><span>Lower the volume evenly so music still sounds clear</span></a>
+  </div>
+
+  <h3>🥁 Upgrade heads (later, not now)</h3>
+  <div class="card small">The BackBeat's stock heads work fine to start. When they get dented or dull, new heads are the single biggest sound upgrade. Your sizes: <b>10", 12", 16" toms · 14" snare · 22" kick.</b></div>
+  <div class="links">
+    <a href="https://www.sweetwater.com/store/search?s=remo+emperor+tom+pack+10+12+16" target="_blank" rel="noopener"><b>Remo tom head pack (10/12/16)</b><span>Sweetwater: a popular, durable choice</span></a>
+    <a href="https://www.sweetwater.com/store/search?s=evans+g2+tom+pack+10+12+16" target="_blank" rel="noopener"><b>Evans tom head pack (10/12/16)</b><span>Sweetwater: the other big name</span></a>
+    <a href="https://www.sweetwater.com/store/search?s=remo+ambassador+coated+14" target="_blank" rel="noopener"><b>14" coated snare head</b><span>Sweetwater: the classic snare head</span></a>
+  </div>
+
+  <h3>🧰 Handy extras</h3>
+  <div class="links">
+    <a href="https://www.amazon.com/s?k=drum+key" target="_blank" rel="noopener"><b>Drum key (get 2)</b><span>Needed for tuning. They always disappear!</span></a>
+    <a href="https://www.amazon.com/s?k=drum+rug+non+slip" target="_blank" rel="noopener"><b>Drum rug</b><span>Stops the kick drum from walking away and protects floors</span></a>
+    <a href="https://www.amazon.com/s?k=cymbal+felts+sleeves+wing+nuts+kit" target="_blank" rel="noopener"><b>Cymbal felts &amp; sleeves kit</b><span>Spares for the ones that go missing</span></a>
+    <a href="https://www.amazon.com/s?k=drumstick+bag" target="_blank" rel="noopener"><b>Stick bag</b><span>Hangs on the floor tom so spare sticks are always in reach</span></a>
+    <a href="https://www.sweetwater.com/store/search?s=drum+throne" target="_blank" rel="noopener"><b>Drum throne upgrade</b><span>A comfy, sturdy seat helps posture. Worth it later on.</span></a>
+  </div>
+
+  <h3>📚 Free learning</h3>
+  <div class="links">
+    <a href="https://www.youtube.com/@drumeo" target="_blank" rel="noopener"><b>Drumeo on YouTube</b><span>Tons of free beginner lessons</span></a>
+    <a href="https://www.youtube.com/results?search_query=how+to+tune+drums+for+beginners" target="_blank" rel="noopener"><b>How to tune drums (videos)</b><span>Watch someone do the star pattern</span></a>
+    <a href="https://www.youtube.com/results?search_query=how+to+set+up+a+drum+set+beginner" target="_blank" rel="noopener"><b>How to set up a drum set (videos)</b><span>Great to watch before you start</span></a>
+    <a href="https://pas.org/resources/rudiments" target="_blank" rel="noopener"><b>The 40 drum rudiments (Percussive Arts Society)</b><span>The official list, with audio</span></a>
+    <a href="https://pas.org/wp-content/uploads/2024/04/pas-rudiments.pdf" target="_blank" rel="noopener"><b>Printable rudiment sheet (PDF)</b><span>Hang it by the kit</span></a>
+    <a href="https://www.songsterr.com" target="_blank" rel="noopener"><b>Songsterr</b><span>Drum tabs for popular songs that scroll along with the music</span></a>
+  </div>
+</section>
+
+<!-- ================= PARENTS ================= -->
+<section class="tab" id="t-parents">
+  <h2>👨‍👦 For Parents</h2>
+  <div class="card">
+    <ol class="steps">
+      <li><b>Ears first.</b> Kid-sized earmuffs for every session on the real kit. Cheap, and it really matters.</li>
+      <li><b>Short and daily.</b> 15–20 minutes a day beats an hour on Saturday. The Practice tab tracks streaks so he can see it.</li>
+      <li><b>Let him play music he likes.</b> Play-alongs are the most fun way to get better. Use the Songs tab to start.</li>
+      <li><b>Praise steady, not fast.</b> Clean and even at a slow speed is the real skill.</li>
+      <li><b>Team up with his teacher.</b> Ask what to work on each week. Rudiments and beats in this page can be checked off to match. Bring the drum key to a lesson and ask for a quick tuning check.</li>
+      <li><b>Neighbor-friendly.</b> A practice pad, mute pads and a rug cut the volume a lot. Pick "drum hours" that work for the house.</li>
+    </ol>
+  </div>
+  <div class="card">
+    <b>Keeping the kit healthy</b>
+    <ul>
+      <li>Check that wing nuts and the throne are snug every week or two. Things loosen as you play.</li>
+      <li>Replace sticks when they splinter. Chipped sticks can scratch cymbals.</li>
+      <li>Wipe cymbals with a dry cloth. Don't stack things on the drums.</li>
+      <li>Batter heads wear out over months. Swap them when they look dented or sound dead.</li>
+    </ul>
+  </div>
+  <div class="card">
+    <b>Reset saved progress</b>
+    <p class="small muted">Clears all checkmarks, streaks and challenges saved in this browser.</p>
+    <button class="btn stop" id="resetAll">Reset everything</button>
+  </div>
+</section>
+
+</main>
+<footer>Made for Bennett by his neighbor Chris 🥁 Keep it steady, keep it fun.</footer>
+
+<script>
+(function(){
+"use strict";
+// ---------- storage ----------
+const KEY="bennettDrumHQ_v1";
+let S={};
+try{S=JSON.parse(localStorage.getItem(KEY)||"{}")||{};}catch(e){S={};}
+S.setup=S.setup||{}; S.badges=S.badges||{}; S.rud=S.rud||{}; S.log=S.log||{};
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+const $=id=>document.getElementById(id);
+
+// ---------- tabs ----------
+function show(t){
+  document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.t===t));
+  document.querySelectorAll("section.tab").forEach(s=>s.classList.toggle("on",s.id==="t-"+t));
+  window.scrollTo(0,0);
+}
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>show(b.dataset.t));
+document.querySelectorAll("[data-go]").forEach(c=>c.onclick=()=>show(c.dataset.go));
+
+// ---------- audio engine ----------
+let ctx=null, noiseBuf=null;
+function ac(){
+  if(!ctx){
+    ctx=new (window.AudioContext||window.webkitAudioContext)();
+    noiseBuf=ctx.createBuffer(1,ctx.sampleRate*1.5,ctx.sampleRate);
+    const d=noiseBuf.getChannelData(0); for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+  }
+  if(ctx.state==="suspended")ctx.resume();
+  return ctx;
+}
+function env(g,t,peak,dec){g.gain.setValueAtTime(peak,t);g.gain.exponentialRampToValueAtTime(0.001,t+dec);}
+function noise(t,hp,peak,dec,bp){
+  const s=ctx.createBufferSource();s.buffer=noiseBuf;
+  const f=ctx.createBiquadFilter();f.type=bp?"bandpass":"highpass";f.frequency.value=hp;
+  const g=ctx.createGain();env(g,t,peak,dec);
+  s.connect(f);f.connect(g);g.connect(ctx.destination);s.start(t);s.stop(t+dec+0.05);
+}
+function tone(t,type,f1,f2,peak,dec){
+  const o=ctx.createOscillator();o.type=type;o.frequency.setValueAtTime(f1,t);
+  if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+dec*0.6);
+  const g=ctx.createGain();env(g,t,peak,dec);o.connect(g);g.connect(ctx.destination);o.start(t);o.stop(t+dec+0.05);
+}
+const SND={
+  K:t=>tone(t,"sine",150,42,1.0,0.4),
+  S:t=>{noise(t,1200,0.7,0.18);tone(t,"triangle",190,140,0.35,0.1);},
+  H:t=>noise(t,7000,0.28,0.05),
+  C:t=>noise(t,4000,0.35,1.3),
+  click:(t,hi)=>tone(t,"square",hi?1600:1000,0,hi?0.25:0.16,0.03),
+  soft:t=>tone(t,"square",700,0,0.06,0.02),
+  chime:t=>{tone(t,"sine",880,0,0.3,0.5);tone(t+0.15,"sine",1320,0,0.3,0.6);}
+};
+
+// one transport at a time
+const Eng={on:false,owner:null,timer:null,next:0,step:0};
+function engStart(owner,getInterval,onStep){
+  engStop();
+  ac();Eng.on=true;Eng.owner=owner;Eng.step=0;Eng.next=ctx.currentTime+0.12;
+  Eng.timer=setInterval(()=>{
+    while(Eng.next<ctx.currentTime+0.12){
+      const st=Eng.step,t=Eng.next;
+      onStep(st,t);
+      const delay=Math.max(0,(t-ctx.currentTime)*1000);
+      setTimeout(()=>{if(Eng.on&&Eng.owner===owner&&owner.vis)owner.vis(st);},delay);
+      Eng.next+=getInterval();Eng.step++;
+    }
+  },25);
+  owner.btnOn&&owner.btnOn(true);
+}
+function engStop(){
+  if(Eng.timer)clearInterval(Eng.timer);
+  const o=Eng.owner;Eng.on=false;Eng.owner=null;Eng.timer=null;
+  if(o){o.btnOn&&o.btnOn(false);o.vis&&o.vis(-1);}
+}
+
+// ---------- SETUP ----------
+const KIT=[
+  {n:"Extra crash (later)",x:100,y:120,r:40,c:"#5c6b8a",cym:1,ghost:1},
+  {n:"Crash/Ride 16\"",x:318,y:150,r:44,c:"#2ed3c6",cym:1},
+  {n:"High Tom",x:165,y:140,r:25,c:"#c9b8ff"},
+  {n:"Mid Tom",x:236,y:140,r:28,c:"#c9b8ff"},
+  {n:"Hi-Hat",x:82,y:238,r:30,c:"#ffd34d",cym:1},
+  {n:"Snare",x:148,y:250,r:31,c:"#ff5d8f"},
+  {n:"Floor Tom",x:282,y:252,r:38,c:"#ff8a3d"},
+];
+function drawKit(lefty){
+  const W=400,mx=x=>lefty?W-x:x;
+  let s="";
+  // kick (rectangle top view)
+  s+=`<rect x="${mx(200)-35}" y="168" width="70" height="86" rx="10" fill="#5aa9ff" opacity=".9"/>`;
+  s+=`<text x="${mx(200)}" y="208" text-anchor="middle" font-size="13" font-weight="700" fill="#0b1120">Kick</text>`;
+  s+=`<text x="${mx(200)}" y="223" text-anchor="middle" font-size="10" fill="#0b1120">(bass drum)</text>`;
+  s+=`<rect x="${mx(200)-10}" y="256" width="20" height="26" rx="3" fill="#9fb0d0"/>`;
+  KIT.forEach(k=>{
+    const x=mx(k.x);
+    if(k.ghost){s+=`<circle cx="${x}" cy="${k.y}" r="${k.r}" fill="none" stroke="${k.c}" stroke-width="2" stroke-dasharray="6 5"/>`;}
+    else s+=`<circle cx="${x}" cy="${k.y}" r="${k.r}" fill="${k.c}" opacity="${k.cym?0.75:0.95}" stroke="#0b1120" stroke-width="2"/>`;
+    if(k.cym&&!k.ghost)s+=`<circle cx="${x}" cy="${k.y}" r="5" fill="#0b1120"/>`;
+    s+=`<text x="${x}" y="${k.y+(k.cym?k.r+14:4)}" text-anchor="middle" font-size="12" font-weight="700" fill="${k.cym?k.c:"#0b1120"}">${k.n}</text>`;
+  });
+  // throne
+  s+=`<circle cx="${mx(200)}" cy="322" r="24" fill="#26324f" stroke="#eef2fb" stroke-width="2"/>`;
+  s+=`<text x="${mx(200)}" y="326" text-anchor="middle" font-size="11" font-weight="700" fill="#eef2fb">YOU</text>`;
+  // foot notes
+  s+=`<text x="${mx(300)}" y="318" text-anchor="middle" font-size="11" fill="#5aa9ff">${lefty?"left":"right"} foot →</text><text x="${mx(300)}" y="331" text-anchor="middle" font-size="11" fill="#5aa9ff">kick pedal</text>`;
+  s+=`<text x="${mx(82)}" y="292" text-anchor="middle" font-size="11" fill="#ffd34d">${lefty?"right":"left"} foot →</text>`;
+  s+=`<text x="${mx(82)}" y="305" text-anchor="middle" font-size="11" fill="#ffd34d">hi-hat pedal</text>`;
+  s+=`<text x="200" y="20" text-anchor="middle" font-size="12" fill="#9fb0d0">⬆ front of kit (audience side)</text>`;
+  $("kitSvg").innerHTML=s;
+}
+$("rightyBtn").onclick=()=>{drawKit(false);$("rightyBtn").classList.add("on");$("leftyBtn").classList.remove("on");};
+$("leftyBtn").onclick=()=>{drawKit(true);$("leftyBtn").classList.add("on");$("rightyBtn").classList.remove("on");};
+drawKit(false);
+
+const SETUP=[
+  "Pick the spot. Lay down a rug if you have one, on a hard floor away from the wall.",
+  "Build the <b>kick drum</b>: fold out the two legs (spurs) so it sits level and doesn't roll. Clamp the <b>kick pedal</b> to the bottom hoop, centered.",
+  "Set the <b>throne</b> behind the kick. Sit down and check the seat height (see 'How to sit' above).",
+  "Put the <b>snare stand</b> between your knees, a bit toward your hi-hat side. Snares face down, and the throw-off lever should be easy to reach.",
+  "Set up the <b>hi-hat stand</b> on your other foot's side. Bottom cymbal goes cup-down, top cymbal cup-up on the clutch, about 1 inch apart.",
+  "Mount the <b>two rack toms</b> above the kick. Tilt them slightly toward you, low enough to reach without stretching.",
+  "Place the <b>floor tom</b> on your strong-hand side, about the same height as the snare. Adjust its 3 legs.",
+  "Put up the <b>16-inch crash/ride</b> on the cymbal stand, on your strong-hand side near the floor tom. Tilt it slightly toward you. Remember the felts!",
+  "Sit down and do the <b>reach test</b>: tap every drum and cymbal. Move anything that makes you stretch.",
+  "Tighten every wing nut and memory lock <b>snug</b>, not cranked. Then go tune it (next tab)! 🎉"
+];
+const sl=$("setupList");
+SETUP.forEach((t,i)=>{
+  const li=document.createElement("li");
+  li.innerHTML=`<label><input type="checkbox" ${S.setup[i]?"checked":""}>${t}</label>`;
+  li.querySelector("input").onchange=e=>{S.setup[i]=e.target.checked;save();};
+  sl.appendChild(li);
+});
+
+// ---------- TUNE: star pattern ----------
+let lugN=8,lugIdx=-1,lugRound=1;
+function lugOrder(n){
+  const m={5:[0,2,4,1,3],6:[0,3,1,4,2,5],8:[0,4,2,6,1,5,3,7],10:[0,5,2,7,4,9,1,6,3,8]};
+  return m[n];
+}
+function drawLugs(){
+  const ord=lugOrder(lugN),cx=130,cy=130,R=95;
+  let s=`<circle cx="${cx}" cy="${cy}" r="112" fill="#9fb0d0"/><circle cx="${cx}" cy="${cy}" r="104" fill="#eef2fb"/>`;
+  // star lines
+  let pts=ord.map(p=>{const a=-Math.PI/2+p*2*Math.PI/lugN;return[cx+R*Math.cos(a),cy+R*Math.sin(a)];});
+  if(lugIdx>=0){
+    let d="";for(let i=0;i<=lugIdx;i++)d+=(i?"L":"M")+pts[i][0].toFixed(1)+","+pts[i][1].toFixed(1);
+    s+=`<path d="${d}" fill="none" stroke="#ff8a3d" stroke-width="2.5" stroke-dasharray="5 4"/>`;
+  }
+  ord.forEach((p,i)=>{
+    const a=-Math.PI/2+p*2*Math.PI/lugN,x=cx+R*Math.cos(a),y=cy+R*Math.sin(a);
+    const now=i===lugIdx,done=i<lugIdx;
+    s+=`<circle class="lug" cx="${x}" cy="${y}" r="${now?17:13}" fill="${now?"#ff8a3d":done?"#5be37d":"#26324f"}" stroke="#0b1120" stroke-width="2"/>`;
+    s+=`<text x="${x}" y="${y+5}" text-anchor="middle" font-size="${now?15:13}" font-weight="800" fill="${now||done?"#0b1120":"#eef2fb"}">${i+1}</text>`;
+  });
+  s+=`<text x="${cx}" y="${cy-4}" text-anchor="middle" font-size="12" fill="#5c6b8a">Any rod can be #1.</text><text x="${cx}" y="${cy+12}" text-anchor="middle" font-size="12" fill="#5c6b8a">Then follow the numbers.</text>`;
+  $("lugSvg").innerHTML=s;
+}
+document.querySelectorAll("#lugChips .chip").forEach(c=>c.onclick=()=>{
+  document.querySelectorAll("#lugChips .chip").forEach(x=>x.classList.remove("on"));c.classList.add("on");
+  lugN=+c.dataset.n;lugIdx=-1;lugRound=1;$("lugMsg").textContent='Press "Next turn" to start.';drawLugs();
+});
+$("lugNext").onclick=()=>{
+  lugIdx++;
+  if(lugIdx>=lugN){lugIdx=0;lugRound++;}
+  $("lugMsg").innerHTML=`Round ${lugRound}: turn rod <b>#${lugIdx+1}</b> a quarter turn ↻ (${lugIdx+1} of ${lugN})`+
+    (lugIdx===lugN-1?" — then tap the head and listen. Wrinkles gone? Check each spot sounds the same.":"");
+  drawLugs();
+};
+$("lugReset").onclick=()=>{lugIdx=-1;lugRound=1;$("lugMsg").textContent='Press "Next turn" to start.';drawLugs();};
+drawLugs();
+
+// reference tones
+const TONES=[["Snare","A3",220],["High tom","F3",174.6],["Mid tom","C3",130.8],["Floor tom","G2",98],["Kick","A1",55]];
+function playPitch(f,t,dur){
+  const o=ctx.createOscillator();o.type="sine";o.frequency.value=f;
+  const o2=ctx.createOscillator();o2.type="sine";o2.frequency.value=f*2;
+  const g=ctx.createGain(),g2=ctx.createGain();
+  g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.5,t+0.02);g.gain.exponentialRampToValueAtTime(0.001,t+dur);
+  g2.gain.value=0.12;
+  o.connect(g);o2.connect(g2);g2.connect(g);g.connect(ctx.destination);
+  o.start(t);o2.start(t);o.stop(t+dur+0.05);o2.stop(t+dur+0.05);
+}
+TONES.forEach(([n,note,f])=>{
+  const b=document.createElement("button");b.className="btn alt";b.innerHTML=`🔊 ${n} <span class="small muted">(${note})</span>`;
+  b.onclick=()=>{ac();playPitch(f,ctx.currentTime+0.02,1.6);};
+  $("toneBtns").appendChild(b);
+});
+$("toneLadder").onclick=()=>{ac();const t=ctx.currentTime+0.05;[174.6,130.8,98].forEach((f,i)=>playPitch(f,t+i*0.8,0.9));};
+
+// ---------- BEAT BUILDER ----------
+const ROWS=[["C","Crash"],["H","Hi-hat"],["S","Snare"],["K","Kick"]];
+const COUNTS=["1","&","2","&","3","&","4","&"];
+const GROOVES=[
+  {id:"g1",n:"⭐ 1. First Beat",tip:"Hi-hat on every count (1-2-3-4), snare on 2 and 4, kick on 1 and 3. Master this first!",
+    p:{C:[0],H:[0,2,4,6],S:[2,6],K:[0,4]}},
+  {id:"g2",n:"2. Basic Rock",tip:"Hi-hat on every \"&\" too (8th notes). Count \"1 & 2 & 3 & 4 &\" out loud. This beat is in thousands of songs.",
+    p:{C:[0],H:[0,1,2,3,4,5,6,7],S:[2,6],K:[0,4]}},
+  {id:"g3",n:"3. Rock Beat 2",tip:"Same as Basic Rock, plus an extra kick on the \"&\" of 3. Keep the hi-hat steady while your foot adds the extra note.",
+    p:{C:[0],H:[0,1,2,3,4,5,6,7],S:[2,6],K:[0,4,5]}},
+  {id:"g4",n:"4. Rock Beat 3",tip:"Two kicks in a row on \"1 &\" and \"3 &\". Great foot workout.",
+    p:{C:[0],H:[0,1,2,3,4,5,6,7],S:[2,6],K:[0,1,4,5]}},
+  {id:"g5",n:"5. Stomp-Stomp-Clap",tip:"Kick, kick, SNARE, rest. The famous stadium stomp! No hi-hat needed. Try it at 80 BPM.",
+    p:{C:[],H:[],S:[2,6],K:[0,1,4,5]}},
+  {id:"g6",n:"6. Dance Floor",tip:"\"Four on the floor\": kick on every beat, hi-hat on the \"&\"s. Pop and disco feel.",
+    p:{C:[0],H:[1,3,5,7],S:[2,6],K:[0,2,4,6]}},
+  {id:"g7",n:"7. Half-Time",tip:"Snare only on 3. It feels big, slow and heavy even at a fast tempo.",
+    p:{C:[0],H:[0,1,2,3,4,5,6,7],S:[4],K:[0,3]}},
+  {id:"g8",n:"🎨 My Beat",tip:"Blank grid. Tap squares to make your own beat! It's saved automatically.",p:{C:[],H:[],S:[],K:[]}},
+];
+let curG=GROOVES[0],grid={},barNo=0;
+function loadGrid(g){
+  const saved=S.grids&&S.grids[g.id];
+  grid={};ROWS.forEach(([r])=>{grid[r]=Array(8).fill(false);((saved&&saved[r])||g.p[r]).forEach(i=>grid[r][i]=true);});
+}
+function saveGrid(){
+  S.grids=S.grids||{};const o={};ROWS.forEach(([r])=>{o[r]=grid[r].map((v,i)=>v?i:-1).filter(i=>i>=0);});
+  S.grids[curG.id]=o;save();
+}
+function drawSeq(){
+  let h="<tr><th></th>"+COUNTS.map((c,i)=>`<th class="cnt ${i%2?"":"beat"}" data-i="${i}">${c}</th>`).join("")+"</tr>";
+  ROWS.forEach(([r,n])=>{
+    h+=`<tr><td class="lbl">${n}</td>`+grid[r].map((v,i)=>`<td><button class="cell ${r} ${v?"on":""}" data-r="${r}" data-i="${i}" aria-label="${n} ${COUNTS[i]}"></button></td>`).join("")+"</tr>";
+  });
+  $("seqTable").innerHTML=h;
+  $("seqTable").querySelectorAll(".cell").forEach(b=>b.onclick=()=>{
+    const r=b.dataset.r,i=+b.dataset.i;grid[r][i]=!grid[r][i];b.classList.toggle("on",grid[r][i]);saveGrid();
+    if(grid[r][i]){ac();SND[r](ctx.currentTime+0.01);}
+  });
+}
+function pickGroove(g){
+  curG=g;loadGrid(g);
+  document.querySelectorAll("#grooveChips .chip").forEach(c=>c.classList.toggle("on",c.dataset.id===g.id));
+  $("grooveTip").innerHTML="💡 "+g.tip;drawSeq();
+}
+GROOVES.forEach(g=>{
+  const c=document.createElement("button");c.className="chip";c.dataset.id=g.id;c.textContent=g.n;
+  c.onclick=()=>pickGroove(g);$("grooveChips").appendChild(c);
+});
+pickGroove(GROOVES[0]);
+const beatOwner={
+  btnOn:on=>{$("beatPlay").textContent=on?"■ Stop":"▶ Play";$("beatPlay").classList.toggle("stop",on);},
+  vis:st=>{
+    const i=st<0?-1:st%8;
+    $("seqTable").querySelectorAll(".now").forEach(e=>e.classList.remove("now"));
+    if(i>=0)$("seqTable").querySelectorAll(`[data-i="${i}"]`).forEach(e=>e.classList.add("now"));
+  }
+};
+$("beatBpm").oninput=e=>$("beatBpmTxt").textContent=e.target.value;
+$("beatPlay").onclick=()=>{
+  if(Eng.on&&Eng.owner===beatOwner){engStop();return;}
+  engStart(beatOwner,()=>60/(+$("beatBpm").value)/2,(st,t)=>{
+    const i=st%8,bar=Math.floor(st/8);
+    const fill=$("fillOn").checked&&bar%4===3;
+    const prevFill=$("fillOn").checked&&bar>0&&(bar-1)%4===3;
+    if(fill){ SND.S(t); if(i===0)SND.K(t); }
+    else{
+      if(grid.C[i]&&(i!==0||bar===0||prevFill||!$("fillOn").checked))SND.C(t);
+      else if(i===0&&prevFill)SND.C(t);
+      if(grid.H[i])SND.H(t); if(grid.S[i])SND.S(t); if(grid.K[i])SND.K(t);
+    }
+  });
+};
+$("beatClear").onclick=()=>{ROWS.forEach(([r])=>grid[r].fill(false));saveGrid();drawSeq();};
+$("beatReset").onclick=()=>{if(S.grids)delete S.grids[curG.id];save();loadGrid(curG);drawSeq();};
+
+// ---------- RUDIMENTS ----------
+// token: [hand, accent, grace]
+const RUDS=[
+  {id:"single",n:"Single Stroke Roll",t:"Alternate hands: R L R L. The most important rudiment. Make both hands sound exactly the same.",
+    s:"R L R L R L R L"},
+  {id:"double",n:"Double Stroke Roll",t:"Two hits per hand: R R L L. The second hit of each pair should be as loud as the first. Use a little bounce.",
+    s:"R R L L R R L L"},
+  {id:"para",n:"Single Paradiddle",t:"\"Pa-ra-did-dle\": R L R R, L R L L. Accent the first note of each group. Super useful for beats and fills.",
+    s:">R L R R >L R L L"},
+  {id:"pdd",n:"Paradiddle-diddle",t:"R L R R L L. Six notes that flow in a circle. Sounds great moved around the toms.",
+    s:">R L R R L L >R L R R L L"},
+  {id:"dpara",n:"Double Paradiddle",t:"R L R L R R, L R L R L L. A longer paradiddle. Count it \"1-2-3-4-5-6\".",
+    s:">R L R L R R >L R L R L L"},
+  {id:"five",n:"Five Stroke Roll",t:"Two doubles plus an accent: R R L L >R, then L L R R >L.",
+    s:"R R L L >R . L L R R >L ."},
+  {id:"flam",n:"Flam",t:"Both sticks hit almost together. The quiet one (small letter) lands just before the loud one, like saying \"fLAM\". Start with the grace stick low and the main stick high.",
+    s:"lR . rL . lR . rL ."},
+  {id:"drag",n:"Drag",t:"Two soft bounced grace notes just before the main note: \"ruh-DUM\". Let the grace notes bounce. Don't force them.",
+    s:"llR . rrL . llR . rrL ."},
+  {id:"accent",n:"Accent Mover",t:"Single strokes with an accent that moves. Quiet notes stay low (taps), loud notes start high. Great for control!",
+    s:">R L R L R >L R L R L >R L R L R >L"},
+];
+let curR=RUDS[0],rTok=[];
+function parseR(s){return s.split(" ").map(x=>{
+  if(x===".")return{rest:1};
+  let acc=x[0]===">";if(acc)x=x.slice(1);
+  const grace=x.slice(0,-1),hand=x.slice(-1);return{hand,acc,grace};
+});}
+function drawR(){
+  rTok=parseR(curR.s);
+  $("rudName").textContent=curR.n;$("rudTip").textContent=curR.t;
+  $("rudSticks").innerHTML=rTok.map((k,i)=>k.rest?`<div class="tok" data-i="${i}" style="color:#5c6b8a">·</div>`:
+    `<div class="tok ${k.hand} ${k.acc?"acc":""}" data-i="${i}">${k.grace?`<sup>${k.grace.toLowerCase()}</sup>`:""}${k.hand}</div>`).join("");
+  document.querySelectorAll("#rudChips .chip").forEach(c=>c.classList.toggle("on",c.dataset.id===curR.id));
+  $("rudLadder").innerHTML=[60,80,100,120,140].map(b=>{const k=curR.id+"_"+b;
+    return `<label><input type="checkbox" data-k="${k}" ${S.rud[k]?"checked":""}>${b} BPM</label>`;}).join("");
+  $("rudLadder").querySelectorAll("input").forEach(i=>i.onchange=()=>{S.rud[i.dataset.k]=i.checked;save();updRank();});
+}
+RUDS.forEach(r=>{const c=document.createElement("button");c.className="chip";c.dataset.id=r.id;c.textContent=r.n;
+  c.onclick=()=>{if(Eng.owner===rudOwner)engStop();curR=r;drawR();};$("rudChips").appendChild(c);});
+const rudOwner={
+  btnOn:on=>{$("rudPlay").textContent=on?"■ Stop":"▶ Play along";$("rudPlay").classList.toggle("stop",on);},
+  vis:st=>{document.querySelectorAll("#rudSticks .tok").forEach(e=>e.classList.remove("now"));
+    if(st>=0){const e=document.querySelector(`#rudSticks .tok[data-i="${st%rTok.length}"]`);e&&e.classList.add("now");}}
+};
+$("rudBpm").oninput=e=>$("rudBpmTxt").textContent=e.target.value;
+$("rudPlay").onclick=()=>{
+  if(Eng.on&&Eng.owner===rudOwner){engStop();return;}
+  engStart(rudOwner,()=>60/(+$("rudBpm").value)/2,(st,t)=>{
+    const k=rTok[st%rTok.length];
+    if(st%2===0)SND.click(t,st%8===0); // quarter-note pulse
+    if(!k.rest){
+      if(k.grace){const gap=0.035;for(let g=0;g<k.grace.length;g++)SND.soft(t-gap*(k.grace.length-g));}
+      tone(t,"triangle",k.hand==="R"?520:460,0,k.acc?0.45:0.2,0.06);
+    }
+  });
+};
+drawR();
+
+// ---------- METRONOME ----------
+let sub=1;
+function setMet(v){v=Math.max(30,Math.min(220,Math.round(v)));$("metBpm").value=v;$("metBpmTxt").textContent=v;}
+$("metBpm").oninput=e=>setMet(+e.target.value);
+document.querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>setMet(+$("metBpm").value+(+b.dataset.d)));
+$("metDots").innerHTML=[1,2,3,4].map(n=>`<div class="dot ${n===1?"first":""}" data-b="${n-1}">${n}</div>`).join("");
+document.querySelectorAll("#subChips .chip").forEach(c=>c.onclick=()=>{
+  document.querySelectorAll("#subChips .chip").forEach(x=>x.classList.remove("on"));c.classList.add("on");
+  sub=+c.dataset.s;if(Eng.owner===metOwner){engStop();$("metPlay").click();}
+});
+const metOwner={
+  btnOn:on=>{$("metPlay").textContent=on?"■ Stop":"▶ Start";$("metPlay").classList.toggle("stop",on);},
+  vis:st=>{document.querySelectorAll("#metDots .dot").forEach(d=>d.classList.remove("on"));
+    if(st>=0){const b=Math.floor(st/sub)%4;document.querySelector(`#metDots [data-b="${b}"]`).classList.add("on");}}
+};
+$("metPlay").onclick=()=>{
+  if(Eng.on&&Eng.owner===metOwner){engStop();return;}
+  engStart(metOwner,()=>60/(+$("metBpm").value)/sub,(st,t)=>{
+    if(st%sub===0)SND.click(t,(st/sub)%4===0);else SND.soft(t);
+  });
+};
+let taps=[];
+$("metTap").onclick=()=>{
+  const now=performance.now();taps=taps.filter(x=>now-x<3000);taps.push(now);
+  if(taps.length>=2){let sum=0;for(let i=1;i<taps.length;i++)sum+=taps[i]-taps[i-1];setMet(60000/(sum/(taps.length-1)));}
+};
+
+// ---------- PRACTICE ----------
+const PLAN=[
+  ["Warm-up: Rudiments on the pad","Single strokes, then doubles, slow → medium",4],
+  ["Beat of the day","Pick one beat in Beat Builder, play along",6],
+  ["Play-along song","Pick a song from the Songs tab",6],
+  ["Free jam!","Make up your own beats and fills 🎉",4],
+];
+let pI=-1,pLeft=0,pTimer=null;
+function today(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+function dkey(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+function fmt(s){return Math.floor(s/60)+":"+String(s%60).padStart(2,"0");}
+function drawPlan(){
+  $("pBlocks").innerHTML=PLAN.map((b,i)=>`<div class="block ${i===pI?"now":i<pI?"done":""}"><div><b>${b[0]}</b><div class="small muted">${b[1]}</div></div><div><b>${b[2]} min</b></div></div>`).join("");
+}
+function pTick(){
+  pLeft--;
+  if(pLeft<=0){
+    ac();SND.chime(ctx.currentTime+0.02);pI++;
+    if(pI>=PLAN.length){clearInterval(pTimer);pTimer=null;pI=-1;$("pClock").textContent="Done! 🎉";$("pStart").textContent="▶ Start session";
+      $("pStart").classList.remove("stop");addLog(20);drawPlan();return;}
+    pLeft=PLAN[pI][2]*60;
+  }
+  $("pClock").textContent=fmt(pLeft);drawPlan();
+}
+$("pStart").onclick=()=>{
+  if(pTimer){clearInterval(pTimer);pTimer=null;pI=-1;$("pClock").textContent="20:00";$("pStart").textContent="▶ Start session";$("pStart").classList.remove("stop");drawPlan();return;}
+  ac();pI=0;pLeft=PLAN[0][2]*60;$("pClock").textContent=fmt(pLeft);$("pStart").textContent="■ Stop";$("pStart").classList.add("stop");
+  pTimer=setInterval(pTick,1000);drawPlan();
+};
+$("pSkip").onclick=()=>{if(pTimer){pLeft=1;pTick();}};
+function addLog(m){const k=today();S.log[k]=(S.log[k]||0)+m;save();drawLog();updRank();}
+document.querySelectorAll("[data-add]").forEach(b=>b.onclick=()=>addLog(+b.dataset.add));
+$("pUndo").onclick=()=>{delete S.log[today()];save();drawLog();updRank();};
+function streak(){
+  let n=0,d=new Date();
+  if(!S.log[dkey(d)])d.setDate(d.getDate()-1);
+  while(S.log[dkey(d)]){n++;d.setDate(d.getDate()-1);}
+  return n;
+}
+function drawLog(){
+  const keys=Object.keys(S.log);
+  $("sStreak").textContent=streak();
+  $("sMins").textContent=keys.reduce((a,k)=>a+S.log[k],0);
+  $("sDays").textContent=keys.length;
+  let h="";const d=new Date();d.setDate(d.getDate()-27);
+  const wd=["Su","Mo","Tu","We","Th","Fr","Sa"];
+  for(let i=0;i<28;i++){
+    const k=dkey(d),m=S.log[k];
+    h+=`<div class="day ${m?"done":""} ${k===today()?"today":""}"><span>${wd[d.getDay()]}</span><span>${m?m+"m":d.getDate()}</span></div>`;
+    d.setDate(d.getDate()+1);
+  }
+  $("pCal").innerHTML=h;
+}
+drawPlan();drawLog();
+
+// ---------- CHALLENGES & RANK ----------
+const BADGES=[
+  ["set","Set up the kit using the checklist",2],
+  ["tune","Tune one drum with the star pattern",2],
+  ["grip","Show a grown-up your grip: loose fingers, sticks in a \"V\"",2],
+  ["g1","Play \"First Beat\" for 1 minute at 70 BPM without stopping",3],
+  ["g2","Play \"Basic Rock\" for 1 minute at 80 BPM",4],
+  ["single80","Single strokes for 1 minute at 80 BPM, nice and even",3],
+  ["streak3","Practice 3 days in a row",3],
+  ["g3","Play \"Rock Beat 2\" at 80 BPM",4],
+  ["fill","Play Basic Rock with a fill every 4th bar and land back on the beat",5],
+  ["para90","Paradiddles at 90 BPM for 1 minute",4],
+  ["song1","Play along with one full song, start to finish",5],
+  ["streak7","Practice 7 days in a row",6],
+  ["mybeat","Make up your own beat in \"My Beat\" and teach it to someone",4],
+  ["g6","Play \"Dance Floor\" at 100 BPM",5],
+  ["song3","Play along with 3 different songs",6],
+  ["perform","Give a mini concert for the family! 🎤",8],
+];
+const RANKS=[[0,"Rookie"],[20,"Groove Builder"],[40,"Pocket Player"],[60,"Fill Master"],[80,"Rock Star 🌟"]];
+function points(){
+  let p=0;BADGES.forEach(b=>{if(S.badges[b[0]])p+=b[2];});
+  p+=Object.values(S.rud).filter(Boolean).length; // 1 pt per rudiment speed
+  p+=Math.floor(Object.values(S.log).reduce((a,m)=>a+m,0)/60); // 1 pt per hour practiced
+  return p;
+}
+function updRank(){
+  const st=streak();
+  if(st>=3&&!S.badges.streak3){S.badges.streak3=true;save();}
+  if(st>=7&&!S.badges.streak7){S.badges.streak7=true;save();}
+  const p=points();let cur=RANKS[0],nxt=null;
+  RANKS.forEach((r,i)=>{if(p>=r[0]){cur=r;nxt=RANKS[i+1]||null;}});
+  $("rankName").textContent=cur[1];$("rankPill").textContent="Rank: "+cur[1]+" · "+p+" pts";
+  $("rankPts").textContent=p;$("rankNext").textContent=nxt?nxt[0]:"MAX";
+  const lo=cur[0],hi=nxt?nxt[0]:cur[0];$("rankBar").style.width=(nxt?Math.min(100,(p-lo)/(hi-lo)*100):100)+"%";
+  document.querySelectorAll("#badges input").forEach(i=>i.checked=!!S.badges[i.dataset.k]);
+}
+$("badges").innerHTML=BADGES.map(b=>`<label class="badge"><input type="checkbox" data-k="${b[0]}"><span>${b[1]}</span><span class="pts">+${b[2]}</span></label>`).join("")+
+  `<p class="small muted">Bonus points: +1 for every rudiment speed you check off, and +1 for every hour you practice.</p>`;
+$("badges").querySelectorAll("input").forEach(i=>i.onchange=()=>{S.badges[i.dataset.k]=i.checked;save();updRank();});
+updRank();
+
+// songs
+const SONGS=[
+  ["We Will Rock You","Queen","Stomp-Stomp-Clap","⭐"],
+  ["Seven Nation Army","The White Stripes","First Beat (big and steady)","⭐"],
+  ["Another One Bites the Dust","Queen","Dance Floor","⭐⭐"],
+  ["Back in Black","AC/DC","Basic Rock","⭐⭐"],
+  ["Billie Jean","Michael Jackson","Basic Rock (steady and tight)","⭐⭐"],
+  ["Highway to Hell","AC/DC","Basic Rock","⭐⭐"],
+  ["Shut Up and Dance","Walk the Moon","Dance Floor","⭐⭐"],
+  ["Uptown Funk","Mark Ronson ft. Bruno Mars","Rock Beat 2 feel","⭐⭐⭐"],
+];
+$("songs").innerHTML="<tr><th>Song</th><th>Beat to use</th><th>Level</th></tr>"+SONGS.map(s=>{
+  const q=encodeURIComponent(s[0]+" "+s[1]+" drum play along");
+  return `<tr><td><a href="https://www.youtube.com/results?search_query=${q}" target="_blank" rel="noopener"><b>${s[0]}</b></a><div class="small muted">${s[1]}</div></td><td>${s[2]}</td><td>${s[3]}</td></tr>`;
+}).join("");
+
+// reset
+let armed=false;
+$("resetAll").onclick=()=>{
+  if(!armed){armed=true;$("resetAll").textContent="Tap again to confirm";setTimeout(()=>{armed=false;$("resetAll").textContent="Reset everything";},4000);return;}
+  S={setup:{},badges:{},rud:{},log:{}};save();location.reload();
+};
+document.addEventListener("visibilitychange",()=>{if(document.hidden)engStop();});
+})();
+</script>
+<script>if("serviceWorker" in navigator&&location.protocol.startsWith("http")){navigator.serviceWorker.register("sw.js").catch(()=>{});}</script>
+</body>
+</html>
